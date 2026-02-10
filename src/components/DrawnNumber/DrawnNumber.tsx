@@ -17,6 +17,7 @@ export default function DrawnNumber({
       <h2 className='drawn-number'>{drawnNumber}</h2>
       <button
         onClick={toDrawnNumber}
+        className='drawn-number-button'
         style={{ display: isDisplayPage ? 'none' : 'inline' }}
       >
         Sortear

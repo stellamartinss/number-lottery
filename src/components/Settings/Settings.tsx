@@ -5,12 +5,16 @@ type SettingsProps = {
   setMaxDrawNumber: (number: number) => void;
   setEnableRepeatedNumbers: (enable: boolean) => void;
   enableRepeatedNumbers: boolean;
+  setEnableAnimatedConfetti: (enable: boolean) => void;
+  enableAnimatedConfetti: boolean;
 };
 
 export default function Settings({
   setMaxDrawNumber,
   setEnableRepeatedNumbers,
   enableRepeatedNumbers,
+  setEnableAnimatedConfetti,
+  enableAnimatedConfetti,
 }: SettingsProps) {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [drawnValue, setDrawnValue] = useState(100);
@@ -28,20 +32,36 @@ export default function Settings({
     setEnableRepeatedNumbers(!enableRepeatedNumbers);
   };
 
-  const  handleOnClickGoToDisplayPage = () => {
+  const handleAnimationToggle = () => {
+    setEnableAnimatedConfetti(!enableAnimatedConfetti);
+  };
+
+  const handleOnClickGoToDisplayPage = () => {
     window.open('/display', '_blank');
+  };
+
+  const handleRestart = () => {
+    localStorage.removeItem('lottery-state');
+    window.location.reload();
   }
 
   return (
     <div>
       <div>
         <div className='settingsButtonStyle'>
-          <button className='settingsActionStyle' onClick={handleOnClickGoToDisplayPage}>Abrir modo plateia</button>
           <button
-            onClick={handleOnClickSettingsButton}
+            className='settingsActionStyle'
+            onClick={handleRestart}
           >
-            ⚙️
+            Reiniciar
           </button>
+          <button
+            className='settingsActionStyle'
+            onClick={handleOnClickGoToDisplayPage}
+          >
+            Abrir modo plateia
+          </button>
+          <button onClick={handleOnClickSettingsButton}>⚙️</button>
         </div>
 
         <div
@@ -63,6 +83,14 @@ export default function Settings({
               onChange={handleRepeatedNumbersToggle}
             />
             <span>Repetir Números</span>
+          </div>
+          <div className='settingsContent settingsContentRepeatNumbers'>
+            <input
+              type='checkbox'
+              style={{ width: 30 }}
+              onChange={handleAnimationToggle}
+            />
+            <span>Animação</span>
           </div>
           <div>
             <button

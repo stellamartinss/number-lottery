@@ -2,3 +2,8 @@
     font-size: 300px;
     line-height: 0px;
 }
+
+.drawn-number-button {
+    padding: 0.6em 1.2em;
+    background-color: #f9d71a;
+}

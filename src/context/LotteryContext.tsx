@@ -1,6 +1,12 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
-
-// Context for shared lottery state across pages
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  type ReactNode,
+  useCallback,
+} from 'react';
+import confetti from 'canvas-confetti';
 interface LotteryContextType {
   drawnNumber: number;
   lastNumbers: number[];
@@ -9,6 +15,9 @@ interface LotteryContextType {
   setMaxDrawNumber: (number: number) => void;
   setEnableRepeatedNumbers: (enable: boolean) => void;
   toDrawnNumber: () => void;
+  setEnableAnimatedConfetti: (enable: boolean) => void;
+  enableAnimatedConfetti: boolean;
+  explodeStars: () => void;
 }
 
 interface LotteryState {
@@ -16,6 +25,7 @@ interface LotteryState {
   lastNumbers: number[];
   maxDrawNumber: number;
   enableRepeatedNumbers: boolean;
+  enableAnimatedConfetti: boolean;
 }
 
 const STORAGE_KEY = 'lottery-state';
@@ -38,24 +48,44 @@ const loadState = (): LotteryState => {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
-      return JSON.parse(stored);
+      const parsedState = JSON.parse(stored);
+      return {
+        drawnNumber: parsedState.drawnNumber ?? 0,
+        lastNumbers: parsedState.lastNumbers ?? [],
+        maxDrawNumber: parsedState.maxDrawNumber ?? 100,
+        enableRepeatedNumbers: parsedState.enableRepeatedNumbers ?? false,
+        enableAnimatedConfetti: parsedState.enableAnimatedConfetti ?? false,
+      };
     }
   } catch (error) {
     console.error('Error loading state:', error);
   }
+
   return {
     drawnNumber: 0,
     lastNumbers: [],
     maxDrawNumber: 100,
     enableRepeatedNumbers: false,
+    enableAnimatedConfetti: false,
   };
 };
 
 export const LotteryProvider = ({ children }: LotteryProviderProps) => {
   const initialState = loadState();
-  const [lastNumbers, setLastNumbers] = useState<number[]>(initialState.lastNumbers);
-  const [maxDrawNumber, setMaxDrawNumber] = useState(initialState.maxDrawNumber);
-  const [enableRepeatedNumbers, setEnableRepeatedNumbers] = useState(initialState.enableRepeatedNumbers);
+  
+  const [animatedConfettiEnabled, setAnimatedConfettiEnabled] = useState<boolean>(false);
+  const [lastNumbers, setLastNumbers] = useState<number[]>(
+    initialState.lastNumbers,
+  );
+  const [maxDrawNumber, setMaxDrawNumber] = useState(
+    initialState.maxDrawNumber,
+  );
+  const [enableRepeatedNumbers, setEnableRepeatedNumbers] = useState(
+    initialState.enableRepeatedNumbers,
+  );
+    const [enableAnimatedConfetti, setEnableAnimatedConfetti] = useState(
+    initialState.enableAnimatedConfetti,
+  );
   const [drawnNumber, setDrawnNumber] = useState(initialState.drawnNumber);
 
   useEffect(() => {
@@ -64,9 +94,16 @@ export const LotteryProvider = ({ children }: LotteryProviderProps) => {
       lastNumbers,
       maxDrawNumber,
       enableRepeatedNumbers,
+      enableAnimatedConfetti: animatedConfettiEnabled,
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  }, [drawnNumber, lastNumbers, maxDrawNumber, enableRepeatedNumbers]);
+  }, [
+    drawnNumber,
+    lastNumbers,
+    maxDrawNumber,
+    enableRepeatedNumbers,
+    animatedConfettiEnabled,
+  ]);
 
   useEffect(() => {
     const handleStorageChange = (e: StorageEvent) => {
@@ -77,6 +114,7 @@ export const LotteryProvider = ({ children }: LotteryProviderProps) => {
           setLastNumbers(newState.lastNumbers);
           setMaxDrawNumber(newState.maxDrawNumber);
           setEnableRepeatedNumbers(newState.enableRepeatedNumbers);
+          setAnimatedConfettiEnabled(newState.enableAnimatedConfetti);
         } catch (error) {
           console.error('Error parsing state:', error);
         }
@@ -91,17 +129,31 @@ export const LotteryProvider = ({ children }: LotteryProviderProps) => {
     return Math.floor(Math.random() * max) + 1;
   };
 
-  const checkIfNumberIsAlreadyDrawn = (number: number) => {
+  const checkIfNumberIsAlreadyDrawn = useCallback((number: number) => {
     return lastNumbers.includes(number);
+  }, [lastNumbers]);
+
+    const explodeStars = () => {
+    confetti({
+      particleCount: 120,
+      spread: 70,
+      origin: { y: 0.6 },
+      shapes: ['star'],
+      colors: ['#ff0', '#f0f', '#0ff'],
+    });
   };
 
-  const toDrawnNumber = () => {
+  const toDrawnNumber = useCallback(() => {
     let randomNumber = generateRandomNumber(maxDrawNumber);
     let isNumberAlreadyDrawn = checkIfNumberIsAlreadyDrawn(randomNumber);
     let attempts = 0;
     const maxAttempts = maxDrawNumber * 2;
 
-    while (isNumberAlreadyDrawn && !enableRepeatedNumbers && attempts < maxAttempts) {
+    while (
+      isNumberAlreadyDrawn &&
+      !enableRepeatedNumbers &&
+      attempts < maxAttempts
+    ) {
       randomNumber = generateRandomNumber(maxDrawNumber);
       isNumberAlreadyDrawn = checkIfNumberIsAlreadyDrawn(randomNumber);
       attempts++;
@@ -113,12 +165,18 @@ export const LotteryProvider = ({ children }: LotteryProviderProps) => {
       randomNumber = generateRandomNumber(maxDrawNumber);
     }
 
+    if (enableAnimatedConfetti) {
+      explodeStars();
+    }
+
     setDrawnNumber(randomNumber);
     setLastNumbers((prevLastNumbers) => [
       randomNumber,
       ...prevLastNumbers.slice(0, 33),
     ]);
-  };
+  }, [maxDrawNumber, checkIfNumberIsAlreadyDrawn, enableRepeatedNumbers, enableAnimatedConfetti]);
+
+
 
   const value = {
     drawnNumber,
@@ -128,11 +186,12 @@ export const LotteryProvider = ({ children }: LotteryProviderProps) => {
     setMaxDrawNumber,
     setEnableRepeatedNumbers,
     toDrawnNumber,
+    setEnableAnimatedConfetti,
+    enableAnimatedConfetti,
+    explodeStars
   };
 
   return (
-    <LotteryContext.Provider value={value}>
-      {children}
-    </LotteryContext.Provider>
+    <LotteryContext.Provider value={value}>{children}</LotteryContext.Provider>
   );
 };

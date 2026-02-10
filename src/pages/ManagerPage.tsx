@@ -12,6 +12,8 @@ export default function ManagerPage() {
     setEnableRepeatedNumbers,
     enableRepeatedNumbers,
     toDrawnNumber,
+    setEnableAnimatedConfetti,
+    enableAnimatedConfetti
   } = useLottery();
 
   return (
@@ -20,6 +22,8 @@ export default function ManagerPage() {
         setMaxDrawNumber={setMaxDrawNumber}
         setEnableRepeatedNumbers={setEnableRepeatedNumbers}
         enableRepeatedNumbers={enableRepeatedNumbers}
+        setEnableAnimatedConfetti={setEnableAnimatedConfetti}
+        enableAnimatedConfetti={enableAnimatedConfetti}
       />
       <DrawnNumber drawnNumber={drawnNumber} toDrawnNumber={toDrawnNumber} />
       <LastNumbers lastNumbers={lastNumbers} />
