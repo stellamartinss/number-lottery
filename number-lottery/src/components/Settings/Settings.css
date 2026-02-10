@@ -1,0 +1,57 @@
+input {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+.settingsButtonStyle {
+    font-size: 20px;
+    cursor: pointer;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background-color: transparent;
+}
+
+.settingsButtonStyle:hover, .settingsButtonStyle:focus {
+    border-color: transparent;
+}
+
+.settingsContainer {
+    text-align: left;
+    position: absolute;
+    flex-direction: column;
+    gap: 2px;
+    top: 50px;
+    right: 10px;
+    background-color: #fff;
+    border: 1px solid #f6f6f6;
+    padding: 10px;
+    z-index: 1000;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    margin-top: 20px;
+}
+
+.settingsContent {
+    display: flex;
+    flex-direction: row;
+    gap: 2px;
+}
+
+.settingsContentRepeatNumbers {
+    margin-top: 10px;
+}
+
+.saveButton {
+    font-size: 12px;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 4px;
+    margin-left: 4px;
+    background-color: black;
+    color: white;
+    width: 100%;
+    margin-top: 10px;
+}

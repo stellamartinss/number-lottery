@@ -1,0 +1,69 @@
+import { useState } from 'react';
+import './Settings.css';
+
+export default function Settings({
+  setMaxDrawNumber,
+  setEnableRepeatedNumbers,
+  enableRepeatedNumbers,
+}: {
+  setMaxDrawNumber: (number: number) => void;
+  setEnableRepeatedNumbers: (enable: boolean) => void;
+  enableRepeatedNumbers: boolean;
+}) {
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [drawnValue, setDrawnValue] = useState(100);
+
+  const handleOnClickSettingsButton = () => {
+    setIsSettingsOpen(!isSettingsOpen);
+  };
+
+  const handleSaveButton = (value: number) => {
+    setMaxDrawNumber(value);
+    setIsSettingsOpen(false);
+  };
+
+  const handleRepeatedNumbersToggle = () => {
+    setEnableRepeatedNumbers(!enableRepeatedNumbers);
+  };
+
+  return (
+    <div>
+      <button
+        className='settingsButtonStyle'
+        onClick={handleOnClickSettingsButton}
+      >
+        ⚙️
+      </button>
+
+      <div
+        style={{ display: isSettingsOpen ? 'flex' : 'none' }}
+        className='settingsContainer'
+      >
+        <div className='settingsContent'>
+          <input
+            type='number'
+            placeholder='Máximo sorteio'
+            value={drawnValue}
+            onChange={(e) => setDrawnValue(Number(e.target.value))}
+          />
+        </div>
+        <div className='settingsContent settingsContentRepeatNumbers'>
+          <input
+            type='checkbox'
+            style={{ width: 30 }}
+            onChange={handleRepeatedNumbersToggle}
+          />
+          <span>Repetir Números</span>
+        </div>
+        <div>
+          <button
+            className='saveButton'
+            onClick={() => handleSaveButton(drawnValue)}
+          >
+            Ok
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
