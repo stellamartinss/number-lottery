@@ -1,6 +1,10 @@
 import './LastNumbers.css'
 
-export default function LastNumbers({lastNumbers}: {lastNumbers: number[]}) {
+type LastNumbersProps = {
+    lastNumbers: number[];
+}
+
+export default function LastNumbers({lastNumbers}: LastNumbersProps) {
 
     return <div className='lastDrawns'>
         <span>Últimos sorteios: </span>

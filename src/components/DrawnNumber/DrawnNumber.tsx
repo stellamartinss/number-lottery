@@ -1,12 +1,16 @@
-import { useState } from 'react'
 
-const drawnNumberStyle = {fontSize: '300px', lineHeight: '0px'}
+import './DrawnNumber.css';
 
-export default function DrawnNumber({drawnNumber, toDrawnNumber}: {drawnNumber: number, toDrawnNumber: () => void}) {
+type DrawnNumberProps = {
+  drawnNumber: number;
+  toDrawnNumber: () => void;
+}
+
+export default function DrawnNumber({drawnNumber, toDrawnNumber}: DrawnNumberProps) {
 
   return (
-    <div className="drawn-number">
-      <h2 style={drawnNumberStyle}>{drawnNumber}</h2>
+    <div>
+      <h2 className="drawn-number">{drawnNumber}</h2>
       <button onClick={toDrawnNumber}>Sortear</button>
     </div>
   )

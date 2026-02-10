@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import './Settings.css';
 
+type SettingsProps = {
+  setMaxDrawNumber: (number: number) => void;
+  setEnableRepeatedNumbers: (enable: boolean) => void;
+  enableRepeatedNumbers: boolean;
+}
+
 export default function Settings({
   setMaxDrawNumber,
   setEnableRepeatedNumbers,
   enableRepeatedNumbers,
-}: {
-  setMaxDrawNumber: (number: number) => void;
-  setEnableRepeatedNumbers: (enable: boolean) => void;
-  enableRepeatedNumbers: boolean;
-}) {
+}: SettingsProps) {
+  
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [drawnValue, setDrawnValue] = useState(100);
 
